@@ -1,0 +1,145 @@
+<header class="nav">
+  <strong>Lost &amp; Found</strong>
+  <span *ngIf="token">
+    <a href="#items">Browse items</a>
+    <a href="#post">Post an item</a>
+    <a href="#received-claims">Received claims</a>
+    <button type="button" (click)="logout()">Logout</button>
+  </span>
+</header>
+
+<main class="container">
+  <section class="card" *ngIf="!token">
+    <h2>{{ showRegister ? 'Create account' : 'Welcome back' }}</h2>
+
+    <label *ngIf="showRegister">Full name</label>
+    <input *ngIf="showRegister" [(ngModel)]="fullName" placeholder="Full name" />
+
+    <label>Email</label>
+    <input [(ngModel)]="email" type="email" placeholder="Email" />
+
+    <label>Password</label>
+    <input [(ngModel)]="password" type="password" placeholder="Password" />
+
+    <button *ngIf="!showRegister" type="button" (click)="login()">Login</button>
+    <button *ngIf="showRegister" type="button" (click)="register()">Register</button>
+    <button
+      type="button"
+      style="margin-left: 8px; background: #64748b"
+      (click)="showRegister = !showRegister"
+    >
+      {{ showRegister ? 'Back to login' : 'Create account' }}
+    </button>
+  </section>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p *ngIf="message">{{ message }}</p>
+
+  <section class="card" id="post" *ngIf="token">
+    <h2>Report a lost or found item</h2>
+    <div class="grid">
+      <div>
+        <label>Title</label>
+        <input [(ngModel)]="form.title" placeholder="e.g. Black wallet" />
+      </div>
+      <div>
+        <label>Category</label>
+        <input [(ngModel)]="form.category" placeholder="Personal items" />
+      </div>
+      <div>
+        <label>Location</label>
+        <input [(ngModel)]="form.location" placeholder="Where was it lost/found?" />
+      </div>
+      <div>
+        <label>Date</label>
+        <input [(ngModel)]="form.eventDate" type="date" />
+      </div>
+      <div>
+        <label>Type</label>
+        <select [(ngModel)]="form.type">
+          <option value="LOST">Lost</option>
+          <option value="FOUND">Found</option>
+        </select>
+      </div>
+      <div>
+        <label>Image URL (optional)</label>
+        <input [(ngModel)]="form.imageUrl" />
+      </div>
+    </div>
+    <label>Description</label>
+    <textarea [(ngModel)]="form.description" rows="3"></textarea>
+    <button type="button" (click)="createItem()">Publish item</button>
+  </section>
+
+  <section id="items">
+    <h2>Recent reports</h2>
+    <div class="card">
+      <input
+        [(ngModel)]="keyword"
+        placeholder="Search by title or description"
+        (keyup.enter)="search()"
+      />
+      <button type="button" (click)="search()">Search</button>
+      <button
+        type="button"
+        style="margin-left: 8px; background: #64748b"
+        (click)="loadItems()"
+      >
+        Show all
+      </button>
+    </div>
+
+    <div class="grid">
+      <article class="card" *ngFor="let item of items">
+        <small class="muted">{{ item.type }} · {{ item.category }} · {{ item.status }}</small>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+        <p class="muted">{{ item.location }} · Posted by {{ item.ownerName }}</p>
+        <button
+          *ngIf="token && item.type === 'FOUND' && item.status === 'ACTIVE'"
+          type="button"
+          (click)="claim(item)"
+        >
+          This is mine / Submit claim
+        </button>
+      </article>
+    </div>
+    <p class="muted" *ngIf="items.length === 0">No active reports found.</p>
+  </section>
+
+  <section class="card" id="received-claims" *ngIf="token">
+    <h2>Claims received for my items</h2>
+    <article class="card" *ngFor="let claim of receivedClaims">
+      <small class="muted">{{ claim.status }}</small>
+      <h3>{{ claim.itemTitle }}</h3>
+      <p>Claimant: {{ claim.claimantName }}</p>
+      <p>{{ claim.message }}</p>
+      <button
+        *ngIf="claim.status === 'PENDING'"
+        type="button"
+        (click)="approveClaim(claim)"
+      >
+        Approve &amp; mark as returned
+      </button>
+      <button
+        *ngIf="claim.status === 'PENDING'"
+        type="button"
+        style="margin-left: 8px; background: #64748b"
+        (click)="rejectClaim(claim)"
+      >
+        Reject
+      </button>
+    </article>
+    <p class="muted" *ngIf="receivedClaims.length === 0">No claims received.</p>
+  </section>
+
+  <section class="card" *ngIf="token">
+    <h2>My submitted claims</h2>
+    <article class="card" *ngFor="let claim of myClaims">
+      <small class="muted">{{ claim.status }}</small>
+      <h3>{{ claim.itemTitle }}</h3>
+      <p>{{ claim.message }}</p>
+    </article>
+    <p class="muted" *ngIf="myClaims.length === 0">You have not submitted any claims.</p>
+  </section>
+</main>
